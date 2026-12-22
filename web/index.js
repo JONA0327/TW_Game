@@ -1,5 +1,5 @@
 
-const twFiles={"index.wasm":{"url":"motor-bcb62035e577.bin","size":39514754},"index.pck":{"url":"menu-5ca5a124e02e.bin","size":36900732},"board":{"url":"partida-a2105dc22072.bin","size":48668104}};
+const twFiles={"index.wasm":{"url":"motor-bcb62035e577.bin","size":39514754},"index.pck":{"url":"menu-2eeac9006150.bin","size":36901564},"board":{"url":"partida-a2105dc22072.bin","size":48668104}};
 async function twFetch(file){
  const asset=twFiles[file];
  if(!asset)return fetch(file);
