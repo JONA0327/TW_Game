@@ -1,7 +1,7 @@
 // Serve the Godot pack as ordinary static files below GitHub's file limit.
 async function travelWorldFile(file) {
     if (file !== 'index.pck') return fetch(file);
-    const parts = [{"file":"game-0.bin","bytes":67108864},{"file":"game-1.bin","bytes":67108864},{"file":"game-2.bin","bytes":59412444}];
+    const parts = [{"file":"game-0.bin","bytes":67108864},{"file":"game-1.bin","bytes":67108864},{"file":"game-2.bin","bytes":59413148}];
     let part = 0;
     let reader = null;
     let remaining = 0;
@@ -14,7 +14,7 @@ async function travelWorldFile(file) {
                         return;
                     }
                     const item = parts[part++];
-                    const response = await fetch(item.file);
+                    const response = await fetch(item.file+"?v=profile1");
                     if (!response.ok) throw new Error('No se pudo cargar ' + item.file);
                     remaining = item.bytes;
                     reader = response.body.getReader();
@@ -943,4 +943,5 @@ const Engine = (function () {
 if (typeof window !== 'undefined') {
 	window['Engine'] = Engine;
 }
+
 
