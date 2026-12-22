@@ -1,21 +1,16 @@
-# Travel World · Prueba web
+# Travel World · Web móvil y escritorio
 
-Exportación de Godot 4.7.2 para WebGL 2, sin hilos. La carpeta pública es **web/**. No requiere instalar Godot, Node, npm ni Git LFS en el VPS.
+Exportación de Godot 4.7.2 sin hilos. Requiere navegador moderno con WebGL 2 y DecompressionStream para gzip. Se descargan unos 47 MB para abrir el menú y 48 MB adicionales al jugar o entrar en una sala.
 
-## Publicar en play.devloom.cloud
+## Despliegue en play.devloom.cloud
 
-1. Clona la rama main en un directorio nuevo fuera de la raíz pública.
-2. Ejecuta `sha256sum -c SHA256SUMS` desde la raíz del clon.
-3. Configura el sitio HTTPS de play.devloom.cloud para servir únicamente el contenido de `web/`. Mantén los demás sitios y las rutas de invitación existentes. Si hay otra versión publicada, respáldala antes de activar esta.
-4. Comprueba que Nginx use `application/wasm` para .wasm, JavaScript para .js y `application/octet-stream` para .bin. Evita el caché prolongado de esta prueba. Publica todos los archivos juntos para impedir que se mezclen versiones.
-5. Valida con `nginx -t` antes de recargar Nginx. Abre el sitio y prueba Jugar. Revisa que las tres partes .bin y el .wasm respondan con HTTP 200.
+1. Obtén main en un directorio de versión nuevo. En un clon existente usa git pull --ff-only. Verifica con sha256sum -c SHA256SUMS desde la raíz.
+2. Publica solo web/ en el sitio HTTPS existente. Mantén las rutas de invitación. Cambia de versión de manera atómica y conserva la versión anterior para revertir si hace falta.
+3. Sirve los tres .bin (motor, menu, partida) como application/octet-stream **sin Content-Encoding**. El cliente los descomprime. No requieren unirlos, renombrarlos, Git LFS, archivos .pck ni index.wasm por separado. El motor WebAssembly está en motor-*.bin. Actualiza cualquier script que compruebe los nombres de la versión anterior.
+4. Para los .bin con hash usa Cache-Control public, max-age=31536000, immutable. Revalida index.html e index.js y conserva los parámetros de consulta. Mantén accesibles los paquetes anteriores mientras haya sesiones activas.
+5. Habilita el origen HTTPS de play.devloom.cloud en la API y en WebSocket. Si hay CSP, conserva WebAssembly y permite conexiones a https://api.devloom.cloud y wss://game.devloom.cloud.
+6. Si modificaste Nginx, valida con nginx -t antes de recargar. Comprueba que los .bin devuelvan HTTP 200, que cargue el menú y que Jugar abra el tablero.
 
-El cargador de index.js lee game-0.bin, game-1.bin y game-2.bin en orden. No hace falta unirlos ni crear index.pck. Conserva el cargador modificado al actualizar la versión.
+Para una prueba local desde el repositorio ejecuta python3 -m http.server 8080 --bind 127.0.0.1 --directory web y visita http://127.0.0.1:8080/.
 
-Para jugar en línea, permite el origen HTTPS de play.devloom.cloud en la API y el servidor WebSocket. Si usas CSP, revisa los permisos de WebAssembly y las conexiones a https://api.devloom.cloud y wss://game.devloom.cloud.
-
-## Prueba local
-
-Desde la raíz del repositorio ejecuta `python3 -m http.server 8080 --bind 127.0.0.1 --directory web` y abre http://127.0.0.1:8080/ en Chrome. El juego necesita HTTP o HTTPS.
-
-Esta publicación contiene el cliente compilado con texturas adaptadas a web. El servidor de partidas y el proyecto editable se mantienen por separado.
+El repositorio contiene el cliente compilado. El servidor y el proyecto editable están separados.
