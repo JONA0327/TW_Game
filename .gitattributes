@@ -1,0 +1,4 @@
+*.bin binary
+*.wasm binary
+web/* -text
+SHA256SUMS text eol=lf
